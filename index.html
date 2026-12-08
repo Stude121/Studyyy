@@ -17,15 +17,15 @@
       min-height: 100vh;
       background: #070a12;
       color: #f8fafc;
-      overflow-x: hidden;
+      overflow: hidden;
     }
 
     /* 1. شاشة دعاء المذاكرة */
     #screen-dua {
       position: fixed;
       inset: 0;
-      z-index: 50;
-      background: radial-gradient(circle at top, #17122b, #070a12 75%);
+      z-index: 60;
+      background: radial-gradient(circle at top, #18132e, #070a12 75%);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -59,78 +59,72 @@
       margin-bottom: 24px;
     }
 
-    /* 2. شاشة اختيار أنا ولد / أنا بنت */
-    #screen-gender {
+    /* 2. اختيار المود بعد الدعاء */
+    #screen-mode {
       display: none;
       position: fixed;
       inset: 0;
-      z-index: 40;
-      background: radial-gradient(circle at center, #141c33, #070a12 80%);
+      z-index: 50;
+      background: radial-gradient(circle at center, #131b31, #070a12 80%);
       align-items: center;
       justify-content: center;
       padding: 24px;
     }
 
-    #screen-gender.show {
+    #screen-mode.show {
       display: flex;
     }
 
-    .gender-box {
+    .mode-wrap {
       width: 100%;
-      max-width: 640px;
+      max-width: 680px;
       text-align: center;
     }
 
-    .gender-box h2 {
+    .mode-wrap h2 {
       font-size: 1.5rem;
-      margin-bottom: 24px;
-      color: #e2e8f0;
+      margin-bottom: 22px;
     }
 
-    .gender-choices {
+    .mode-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 18px;
     }
 
-    @media (max-width: 560px) {
-      .gender-choices {
+    @media (max-width: 580px) {
+      .mode-grid {
         grid-template-columns: 1fr;
       }
     }
 
-    .choice-card {
+    .mode-card {
       background: #11172a;
       border: 1px solid rgba(148, 163, 184, 0.25);
       border-radius: 18px;
-      padding: 30px 20px;
+      padding: 28px 20px;
       cursor: pointer;
       transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .choice-card:hover {
+    .mode-card:hover {
       transform: translateY(-4px);
       border-color: #8b5cf6;
       box-shadow: 0 0 25px rgba(139, 92, 246, 0.3);
     }
 
-    .choice-card.girl:hover {
-      border-color: #ec4899;
-      box-shadow: 0 0 25px rgba(236, 72, 153, 0.3);
-    }
-
-    .choice-card h3 {
-      font-size: 1.35rem;
+    .mode-card h3 {
+      font-size: 1.3rem;
       margin-bottom: 6px;
     }
 
-    .choice-card span {
-      font-size: 0.9rem;
+    .mode-card span {
+      font-size: 0.88rem;
       color: #94a3b8;
     }
 
-    /* 3. المشهد الكامل من الشاشة كلها */
-    #screen-world {
+    /* 3. شاشة المشهد الكامل */
+    #screen-stage {
       display: none;
       position: relative;
       width: 100vw;
@@ -138,25 +132,182 @@
       overflow: hidden;
     }
 
-    #screen-world.show {
+    #screen-stage.show {
       display: block;
     }
 
-    #worldCanvas {
+    #corniche-video {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
+      object-fit: cover;
+      z-index: 1;
+      display: none;
+    }
+
+    #corniche-video.active {
       display: block;
     }
 
-    /* لوحة تحكم عائمة وشفافة فوق المشهد الكامل */
-    .hud-top {
+    #boat-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      display: none;
+    }
+
+    #boat-canvas.active {
+      display: block;
+    }
+
+    #rain-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(
+        104deg,
+        transparent 0px,
+        transparent 14px,
+        rgba(186, 230, 253, 0.28) 15px,
+        transparent 16px
+      );
+      animation: rainFall 0.42s linear infinite;
+    }
+
+    @keyframes rainFall {
+      from { background-position: 0 0; }
+      to { background-position: -70px 240px; }
+    }
+
+    .wiper {
+      position: absolute;
+      bottom: 155px;
+      width: 200px;
+      height: 4px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      transform-origin: left center;
+      opacity: 0;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .wiper.left { left: 24%; }
+    .wiper.right { left: 52%; }
+
+    .wiper.sweep {
+      opacity: 0.92;
+      animation: wipeSweep 0.85s ease-in-out;
+    }
+
+    @keyframes wipeSweep {
+      0% { transform: rotate(0deg); }
+      50% { transform: rotate(-58deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    .street-stand {
+      display: none;
+      position: absolute;
+      bottom: 185px;
+      z-index: 5;
+      background: rgba(34, 15, 6, 0.92);
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: center;
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.45);
+    }
+
+    .street-stand.show {
+      display: block;
+    }
+
+    #homos-stand {
+      right: 24px;
+    }
+
+    #corn-stand {
+      right: 230px;
+      border-color: #eab308;
+    }
+
+    .stand-tag {
+      background: #f59e0b;
+      color: #111827;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 2px 9px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+    }
+
+    /* الطبلوه والكاسيت الظاهرين */
+    #classic-cockpit {
+      position: fixed;
+      bottom: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(980px, 95vw);
+      z-index: 14;
+      background: linear-gradient(180deg, rgba(20, 26, 42, 0.94), rgba(9, 12, 22, 0.98));
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 22px 22px 14px 14px;
+      padding: 12px 16px;
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.65);
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    @media (max-width: 760px) {
+      #classic-cockpit {
+        grid-template-columns: 1fr;
+        bottom: 32px;
+      }
+    }
+
+    .dash-panel {
+      background: rgba(8, 12, 22, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gauge-circle {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.86rem;
+      margin: 0 auto 4px;
+    }
+
+    .tape-panel {
+      background: #181c28;
+      border: 2px solid rgba(192, 132, 252, 0.45);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+
+    .top-hud {
       position: absolute;
       top: 14px;
       left: 14px;
       right: 14px;
-      z-index: 10;
+      z-index: 15;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -165,18 +316,18 @@
       pointer-events: none;
     }
 
-    .hud-group {
+    .hud-row {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       pointer-events: auto;
     }
 
-    .btn-glass {
-      background: rgba(10, 15, 29, 0.78);
+    .btn-dark {
+      background: rgba(10, 15, 29, 0.82);
       backdrop-filter: blur(8px);
       color: #f8fafc;
-      border: 1px solid rgba(148, 163, 184, 0.3);
+      border: 1px solid rgba(148, 163, 184, 0.32);
       padding: 8px 14px;
       border-radius: 10px;
       font-size: 0.86rem;
@@ -184,12 +335,12 @@
       cursor: pointer;
     }
 
-    .btn-glass.active {
+    .btn-dark.active {
       border-color: #60a5fa;
       background: rgba(37, 99, 235, 0.35);
     }
 
-    .btn-purple {
+    .btn-grad {
       background: linear-gradient(135deg, #8b5cf6, #2563eb);
       color: #fff;
       border: none;
@@ -201,15 +352,14 @@
       pointer-events: auto;
     }
 
-    /* درج جانبي للمذاكرة والكاسيت والنوتس */
-    .study-drawer {
+    .side-drawer {
       position: fixed;
       top: 0;
       left: 0;
       width: min(410px, 94vw);
       height: 100vh;
-      z-index: 25;
-      background: rgba(11, 16, 30, 0.94);
+      z-index: 30;
+      background: rgba(11, 16, 30, 0.96);
       backdrop-filter: blur(12px);
       border-right: 1px solid rgba(139, 92, 246, 0.35);
       padding: 18px;
@@ -218,11 +368,11 @@
       transition: transform 0.25s ease;
     }
 
-    .study-drawer.open {
+    .side-drawer.open {
       transform: translateX(0);
     }
 
-    .drawer-section {
+    .panel-box {
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 14px;
@@ -230,10 +380,9 @@
       margin-bottom: 14px;
     }
 
-    .drawer-section h3 {
+    .panel-box h3 {
       font-size: 1rem;
       margin-bottom: 10px;
-      color: #e2e8f0;
     }
 
     input, select {
@@ -246,21 +395,21 @@
       font-size: 0.9rem;
     }
 
-    .grid-3 {
+    .t-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin-bottom: 8px;
     }
 
-    .grid-3 label {
+    .t-grid label {
       display: block;
       font-size: 0.74rem;
       color: #94a3b8;
       margin-bottom: 3px;
     }
 
-    .timer-readout {
+    .t-digits {
       font-size: 1.8rem;
       font-weight: 800;
       text-align: center;
@@ -268,13 +417,13 @@
       color: #93c5fd;
     }
 
-    .todo-add {
+    .add-row {
       display: flex;
       gap: 8px;
       margin-bottom: 10px;
     }
 
-    .todo-list {
+    .notes-list {
       list-style: none;
       display: flex;
       flex-direction: column;
@@ -283,7 +432,7 @@
       overflow-y: auto;
     }
 
-    .todo-item {
+    .note-li {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -292,27 +441,27 @@
       border-radius: 9px;
     }
 
-    .todo-left {
+    .note-check {
       display: flex;
       align-items: center;
       gap: 8px;
       cursor: pointer;
     }
 
-    .todo-item input[type="checkbox"] {
+    .note-li input[type="checkbox"] {
       width: 17px;
       height: 17px;
       accent-color: #ff4da6;
       cursor: pointer;
     }
 
-    .todo-item.done span {
+    .note-li.done span {
       color: #ff4da6;
       text-decoration: line-through;
       font-weight: 700;
     }
 
-    .del-btn {
+    .del-note {
       background: transparent;
       border: none;
       color: #f87171;
@@ -320,21 +469,21 @@
       font-size: 0.82rem;
     }
 
-    .bottom-sig {
-      position: absolute;
-      bottom: 10px;
+    .footer-sig {
+      position: fixed;
+      bottom: 8px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 10;
-      background: rgba(7, 10, 18, 0.72);
-      padding: 4px 14px;
+      z-index: 15;
+      background: rgba(7, 10, 18, 0.82);
+      padding: 3px 14px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #cbd5e1;
       white-space: nowrap;
     }
 
-    .bottom-sig strong {
+    .footer-sig strong {
       color: #c084fc;
     }
   </style>
@@ -349,81 +498,126 @@
         "اللهم إني أسألك فهم النبيين، وحفظ المرسلين، والملائكة المقربين، اللهم اجعل ألسنتنا عامرة بذكرك، وقلوبنا بخشيتك، وأسرارنا بطاعتك، إنك على كل شيء قدير، وحسبنا الله ونعم الوكيل."
       </p>
       <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
-        <button class="btn-purple" onclick="goToGenderScreen()">تم القراءة</button>
-        <button class="btn-glass" onclick="goToGenderScreen()">تم</button>
+        <button class="btn-grad" onclick="openModeScreen()">تم القراءة</button>
+        <button class="btn-dark" onclick="openModeScreen()">تم</button>
       </div>
     </div>
   </div>
 
-  <!-- 2. اختيار أنا ولد / أنا بنت -->
-  <div id="screen-gender">
-    <div class="gender-box">
-      <h2>اختر المسار</h2>
-      <div class="gender-choices">
-        <div class="choice-card" onclick="enterWorld('boy')">
-          <h3>أنا ولد</h3>
-          <span>كورنيش إسكندرية • سيارة قديمة • مطر • كاسيت</span>
+  <!-- 2. اختيار المود بعد الدعاء -->
+  <div id="screen-mode">
+    <div class="mode-wrap">
+      <h2>اختر المود</h2>
+      <div class="mode-grid">
+        <div class="mode-card" onclick="startExperience('corniche')">
+          <h3>الكورنيش وستانلي</h3>
+          <span>عربية قديمة • مطر • زحمة ومرور • كاسيت بتشويش</span>
         </div>
-        <div class="choice-card girl" onclick="enterWorld('girl')">
-          <h3>أنا بنت</h3>
-          <span>أرض واسعة • حشيش وعباد شمس • نحل • شروق ومطر</span>
+        <div class="mode-card" onclick="startExperience('boat')">
+          <h3>البحر والمركب</h3>
+          <span>في المركب مع ناس • مطر وموج عالي • صيد سمك وجمبري</span>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 3. المشهد الكامل من الشاشة كلها -->
-  <div id="screen-world">
-    <canvas id="worldCanvas"></canvas>
+  <!-- 3. المشهد الكامل -->
+  <div id="screen-stage">
+    <video id="corniche-video" playsinline muted></video>
+    <canvas id="boat-canvas"></canvas>
+    <div id="rain-layer"></div>
 
-    <div class="hud-top">
-      <div class="hud-group">
-        <button class="btn-purple" onclick="toggleDrawer()">الكاسيت والتايمر والنوتس</button>
-        <button class="btn-glass" onclick="backToGender()">تغيير (ولد / بنت)</button>
+    <div id="w-left" class="wiper left"></div>
+    <div id="w-right" class="wiper right"></div>
+
+    <div id="homos-stand" class="street-stand">
+      <div class="stand-tag">حمص شام ومشروبات ساخنة</div>
+      <div style="font-size:0.8rem; color:#fde68a;">عربة الكورنيش</div>
+    </div>
+
+    <div id="corn-stand" class="street-stand">
+      <div class="stand-tag">ذرة مشوية</div>
+      <div style="font-size:0.8rem; color:#fef08a;">على الكورنيش</div>
+    </div>
+
+    <div class="top-hud">
+      <div class="hud-row">
+        <button class="btn-grad" onclick="toggleDrawer()">التايمر والنوتس</button>
+        <button class="btn-dark" onclick="backToModes()">تغيير المود</button>
       </div>
 
-      <div id="boy-hud" class="hud-group">
-        <button id="cam-out" class="btn-glass active" onclick="setCamera('outside')">من الخارج</button>
-        <button id="cam-in" class="btn-glass" onclick="setCamera('inside')">من الداخل</button>
-        <button class="btn-glass" onclick="triggerHomos(true)">عربة حمص الشام</button>
-        <button class="btn-glass" onclick="triggerCornSeller()">بتاع ذرة</button>
+      <div id="corniche-actions" class="hud-row">
+        <button class="btn-dark active" onclick="switchCornicheClip()">تبديل المشهد (ستانلي / الكورنيش)</button>
+        <button class="btn-dark" onclick="showHomos(true)">عربة حمص الشام</button>
+        <button class="btn-dark" onclick="showCorn()">بتاع ذرة</button>
+      </div>
+
+      <div id="boat-actions" class="hud-row" style="display:none;">
+        <button class="btn-grad" onclick="catchSeaItem()">اصطاد دلوقتي</button>
+        <span id="catch-summary" class="btn-dark" style="cursor:default;">
+          بلطي: 0 • بوري: 0 • شبار: 0 • جمبري: 0
+        </span>
       </div>
     </div>
 
-    <div class="bottom-sig">
+    <!-- الطبلوه والكاسيت القديم الظاهرين -->
+    <div id="classic-cockpit">
+      <div class="dash-panel">
+        <div style="text-align:center;">
+          <div class="gauge-circle" style="border:3px solid #60a5fa; color:#dbeafe;">80 KM/H</div>
+          <small style="color:#94a3b8;">السرعة</small>
+        </div>
+        <div style="text-align:center;">
+          <div class="gauge-circle" style="border:3px solid #c084fc; color:#f3e8ff;">3.2 RPM</div>
+          <small style="color:#94a3b8;">الآر بي إم</small>
+        </div>
+        <div style="text-align:right; font-size:0.8rem; color:#cbd5e1; line-height:1.65;">
+          <div>المطر: <strong>شغال</strong></div>
+          <div>المساحات: <strong>كل 5 ثوانٍ</strong></div>
+          <div>الطريق: <strong>كورنيش / ستانلي</strong></div>
+        </div>
+      </div>
+
+      <div class="tape-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
+          <span style="font-weight:700; font-size:0.88rem; color:#f3e8ff;">كاسيت قديم • محمود علي البنا</span>
+          <span style="font-size:0.72rem; background:rgba(139,92,246,0.22); color:#ddd6fe; padding:2px 8px; border-radius:999px;">TAPE</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="cockpit-surah" style="flex:1; min-width:140px; padding:7px 9px; font-size:0.84rem;"></select>
+          <button class="btn-grad" style="padding:7px 13px; font-size:0.82rem;" onclick="syncAndToggleTape()">تشغيل / إيقاف</button>
+          <button id="cockpit-hiss-btn" class="btn-dark active" style="padding:7px 10px; font-size:0.78rem;" onclick="toggleHiss()">تشويش</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-sig">
       <strong>Develop/Omar</strong> • 01288521209
     </div>
   </div>
 
-  <!-- درج الكاسيت والتايمر والنوتس -->
-  <aside id="study-drawer" class="study-drawer">
+  <!-- درج التايمر والنوتس والصوت -->
+  <aside id="side-drawer" class="side-drawer">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
       <h2 style="font-size:1.1rem;">أدوات المذاكرة</h2>
-      <button class="btn-glass" onclick="toggleDrawer()">إغلاق</button>
+      <button class="btn-dark" onclick="toggleDrawer()">إغلاق</button>
     </div>
 
-    <!-- الكاسيت القديم مع تشويش الكاسيت -->
-    <div class="drawer-section">
-      <h3 id="reciter-heading">كاسيت قديم</h3>
-      <select id="reciter-select" style="margin-bottom:8px;"></select>
+    <div class="panel-box">
+      <h3>مشغل التلاوة</h3>
       <select id="surah-select" style="margin-bottom:8px;"></select>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-        <button class="btn-purple" onclick="toggleTapePlay()">تشغيل / إيقاف</button>
-        <button id="hiss-btn" class="btn-glass active" onclick="toggleTapeHiss()">تشويش الكاسيت: شغال</button>
-      </div>
-      <small id="tape-info" style="display:block; color:#93c5fd; margin-bottom:6px;">جاهز</small>
-      <audio id="quran-player" controls preload="none" style="width:100%;"></audio>
+      <small id="tape-status" style="display:block; color:#93c5fd; margin-bottom:6px;">جاهز • أرشيف كلاسيكي</small>
+      <audio id="quran-audio" controls preload="none" style="width:100%;"></audio>
     </div>
 
-    <!-- التايمر -->
-    <div class="drawer-section">
+    <div class="panel-box">
       <h3>التايمر</h3>
       <div style="display:flex; gap:8px; margin-bottom:10px;">
-        <button id="t-study" class="btn-glass active" onclick="setTimerType('study')">مذاكرة</button>
-        <button id="t-break" class="btn-glass" onclick="setTimerType('break')">بريك (دقائق)</button>
+        <button id="mode-study" class="btn-dark active" onclick="chooseTimer('study')">مذاكرة</button>
+        <button id="mode-break" class="btn-dark" onclick="chooseTimer('break')">بريك (دقائق)</button>
       </div>
 
-      <div id="t-study-box" class="grid-3">
+      <div id="study-inputs" class="t-grid">
         <div>
           <label>ساعات</label>
           <input type="number" id="th" min="0" max="23" value="0" />
@@ -438,471 +632,276 @@
         </div>
       </div>
 
-      <div id="t-break-box" style="display:none; margin-bottom:8px;">
+      <div id="break-inputs" style="display:none; margin-bottom:8px;">
         <label style="display:block; font-size:0.74rem; color:#94a3b8; margin-bottom:3px;">دقائق البريك</label>
         <input type="number" id="tb" min="1" max="120" value="5" />
       </div>
 
-      <div id="t-display" class="timer-readout">00:25:00</div>
+      <div id="timer-readout" class="t-digits">00:25:00</div>
       <div style="display:flex; gap:8px;">
-        <button class="btn-purple" onclick="startT()">ابدأ</button>
-        <button class="btn-glass" onclick="pauseT()">إيقاف</button>
-        <button class="btn-glass" onclick="resetT()">تصفير</button>
+        <button class="btn-grad" onclick="startTimer()">ابدأ</button>
+        <button class="btn-dark" onclick="pauseTimer()">إيقاف</button>
+        <button class="btn-dark" onclick="resetTimer()">تصفير</button>
       </div>
     </div>
 
-    <!-- النوتس -->
-    <div class="drawer-section">
+    <div class="panel-box">
       <h3>النوتس</h3>
-      <div class="todo-add">
-        <input type="text" id="note-inp" placeholder="اكتب اللي عايز تخلصه..." />
-        <button class="btn-purple" onclick="addNoteItem()">إضافة</button>
+      <div class="add-row">
+        <input type="text" id="note-input" placeholder="اكتب اللي عايز تخلصه..." />
+        <button class="btn-grad" onclick="addNote()">إضافة</button>
       </div>
-      <ul id="note-ul" class="todo-list"></ul>
+      <ul id="notes-list" class="notes-list"></ul>
     </div>
   </aside>
 
   <script>
-    let currentGender = "boy";
-    let cameraMode = "outside";
+    let activeMode = "corniche";
+    const videoEl = document.getElementById("corniche-video");
+    const boatCanvas = document.getElementById("boat-canvas");
+    const boatCtx = boatCanvas.getContext("2d");
 
-    function goToGenderScreen() {
+    const cornicheClips = ["video_1.mp4", "video_2.mp4"];
+    let clipIdx = 0;
+
+    function openModeScreen() {
       document.getElementById("screen-dua").style.display = "none";
-      document.getElementById("screen-gender").classList.add("show");
+      document.getElementById("screen-mode").classList.add("show");
     }
 
-    function backToGender() {
-      document.getElementById("screen-world").classList.remove("show");
-      document.getElementById("screen-gender").classList.add("show");
+    function backToModes() {
+      videoEl.pause();
+      document.getElementById("screen-stage").classList.remove("show");
+      document.getElementById("screen-mode").classList.add("show");
     }
 
     function toggleDrawer() {
-      document.getElementById("study-drawer").classList.toggle("open");
+      document.getElementById("side-drawer").classList.toggle("open");
     }
 
-    function setCamera(mode) {
-      cameraMode = mode;
-      document.getElementById("cam-out").classList.toggle("active", mode === "outside");
-      document.getElementById("cam-in").classList.toggle("active", mode === "inside");
+    function playCornicheClip(index) {
+      clipIdx = index % cornicheClips.length;
+      videoEl.src = cornicheClips[clipIdx];
+      videoEl.loop = true;
+      videoEl.play().catch(() => {});
     }
 
-    // ضبط القراء حسب اختيار الولد أو البنت
-    const reciterSelect = document.getElementById("reciter-select");
-    const reciterHeading = document.getElementById("reciter-heading");
-
-    const boyReciters = [
-      { id: "banna", name: "الشيخ محمود علي البنا", urls: (c) => [`https://server8.mp3quran.net/bna/${c}.mp3`, `https://download.quranicaudio.com/quran/mahmoud_ali_al_banna/${c}.mp3`] }
-    ];
-
-    const girlReciters = [
-      { id: "abdulrahman_mosaad", name: "عبد الرحمن مسعد", urls: (c) => [`https://server14.mp3quran.net/mosaad/${c}.mp3`, `https://download.quranicaudio.com/quran/abdulrahman_al_oosi/${c}.mp3`] },
-      { id: "ahmed_kassab", name: "أحمد كساب", urls: (c) => [`https://server11.mp3quran.net/kassab/${c}.mp3`, `https://server8.mp3quran.net/afs/${c}.mp3`] }
-    ];
-
-    function populateReciters(gender) {
-      reciterSelect.innerHTML = "";
-      const list = gender === "boy" ? boyReciters : girlReciters;
-      list.forEach((r, i) => {
-        const opt = document.createElement("option");
-        opt.value = i;
-        opt.textContent = r.name;
-        reciterSelect.appendChild(opt);
-      });
-      reciterHeading.textContent = gender === "boy" ? "كاسيت قديم — محمود علي البنا" : "تلاوة هادئة — عبد الرحمن مسعد / أحمد كساب";
-      loadAudioTrack(surahSelect.value, false);
+    function switchCornicheClip() {
+      playCornicheClip(clipIdx + 1);
     }
 
-    function enterWorld(gender) {
-      currentGender = gender;
-      document.getElementById("screen-gender").classList.remove("show");
-      document.getElementById("screen-world").classList.add("show");
-      document.getElementById("boy-hud").style.display = gender === "boy" ? "flex" : "none";
-      populateReciters(gender);
-      resizeCanvas();
-    }
+    function startExperience(mode) {
+      activeMode = mode;
+      document.getElementById("screen-mode").classList.remove("show");
+      document.getElementById("screen-stage").classList.add("show");
 
-    // تشويش الكاسيت عبر Web Audio API
-    let audioCtx = null;
-    let hissGain = null;
-    let hissEnabled = true;
+      const isCorniche = mode === "corniche";
+      videoEl.classList.toggle("active", isCorniche);
+      boatCanvas.classList.toggle("active", !isCorniche);
+      document.getElementById("corniche-actions").style.display = isCorniche ? "flex" : "none";
+      document.getElementById("boat-actions").style.display = isCorniche ? "none" : "flex";
 
-    function setupTapeHiss() {
-      if (audioCtx) return;
-      const AC = window.AudioContext || window.webkitAudioContext;
-      audioCtx = new AC();
-      const bufferSize = audioCtx.sampleRate * 2;
-      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-      const data = noiseBuffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * 0.045;
+      if (isCorniche) {
+        playCornicheClip(0);
+      } else {
+        videoEl.pause();
+        resizeBoatCanvas();
       }
-      const whiteNoise = audioCtx.createBufferSource();
-      whiteNoise.buffer = noiseBuffer;
-      whiteNoise.loop = true;
-
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = "bandpass";
-      filter.frequency.value = 1800;
-
-      hissGain = audioCtx.createGain();
-      hissGain.gain.value = hissEnabled ? 0.35 : 0;
-
-      whiteNoise.connect(filter);
-      filter.connect(hissGain);
-      hissGain.connect(audioCtx.destination);
-      whiteNoise.start(0);
     }
 
-    function toggleTapeHiss() {
-      hissEnabled = !hissEnabled;
-      document.getElementById("hiss-btn").textContent = `تشويش الكاسيت: ${hissEnabled ? "شغال" : "مقفول"}`;
-      document.getElementById("hiss-btn").classList.toggle("active", hissEnabled);
-      if (hissGain) hissGain.gain.value = hissEnabled ? 0.35 : 0;
+    setInterval(() => {
+      const l = document.getElementById("w-left");
+      const r = document.getElementById("w-right");
+      l.classList.remove("sweep");
+      r.classList.remove("sweep");
+      void l.offsetWidth;
+      l.classList.add("sweep");
+      r.classList.add("sweep");
+    }, 5000);
+
+    let secCounter = 0;
+    let homosShown = 0;
+    let homosPrev = false;
+    let homosTimer = null;
+    let cornTimer = null;
+
+    function showHomos(manual = false) {
+      if (!manual && (homosShown >= 2 || homosPrev)) {
+        homosPrev = false;
+        return;
+      }
+      const el = document.getElementById("homos-stand");
+      el.classList.add("show");
+      if (!manual) {
+        homosShown++;
+        homosPrev = true;
+      }
+      clearTimeout(homosTimer);
+      homosTimer = setTimeout(() => el.classList.remove("show"), 16000);
     }
 
-    // Canvas ملء الشاشة
-    const canvas = document.getElementById("worldCanvas");
-    const ctx = canvas.getContext("2d");
-
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+    function showCorn() {
+      const el = document.getElementById("corn-stand");
+      el.classList.add("show");
+      clearTimeout(homosTimer);
+      clearTimeout(cornTimer);
+      cornTimer = setTimeout(() => el.classList.remove("show"), 15000);
     }
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
 
-    const rainDrops = Array.from({ length: 220 }, () => ({
+    setInterval(() => {
+      if (document.getElementById("screen-stage").classList.contains("show") && activeMode === "corniche") {
+        secCounter++;
+        if (secCounter >= 300 && secCounter % 300 === 0) showHomos(false);
+        else if (secCounter % 180 === 0 && homosPrev) homosPrev = false;
+      }
+    }, 1000);
+
+    function resizeBoatCanvas() {
+      boatCanvas.width = window.innerWidth;
+      boatCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeBoatCanvas);
+    resizeBoatCanvas();
+
+    const seaRain = Array.from({ length: 220 }, () => ({
       x: Math.random() * 1920,
       y: Math.random() * 1080,
       len: 12 + Math.random() * 14,
       spd: 9 + Math.random() * 7
     }));
 
-    const bees = Array.from({ length: 14 }, (_, i) => ({
-      phase: i * 0.8,
-      speed: 0.0014 + (i % 4) * 0.0003,
-      rx: 70 + (i % 3) * 45,
-      ry: 28 + (i % 2) * 18
-    }));
+    const catchCounts = { بلطي: 0, بوري: 0, شبار: 0, جمبري: 0 };
+    const catchTypes = ["بلطي", "بوري", "شبار", "جمبري"];
+    let lastCatchText = "";
+    let lastCatchAt = 0;
 
-    let trafficOffset = 0;
-    let lastWipe = performance.now();
-    let wipeAnim = 0;
-    let roadSec = 0;
-    let homosCount = 0;
-    let homosLast = false;
-    let homosUntil = 0;
-    let cornUntil = 0;
-
-    function triggerHomos(manual = false) {
-      const now = Date.now();
-      if (!manual && (homosCount >= 2 || homosLast)) {
-        homosLast = false;
-        return;
-      }
-      homosUntil = now + 16000;
-      if (!manual) {
-        homosCount++;
-        homosLast = true;
-      }
+    function catchSeaItem() {
+      const item = catchTypes[Math.floor(Math.random() * catchTypes.length)];
+      catchCounts[item]++;
+      lastCatchText = `اصطدت ${item}!`;
+      lastCatchAt = Date.now() + 3000;
+      document.getElementById("catch-summary").textContent =
+        `بلطي: ${catchCounts.بلطي} • بوري: ${catchCounts.بوري} • شبار: ${catchCounts.شبار} • جمبري: ${catchCounts.جمبري}`;
     }
 
-    function triggerCornSeller() {
-      cornUntil = Date.now() + 14000;
-    }
+    function renderBoatScene(nowMs) {
+      if (activeMode === "boat" && document.getElementById("screen-stage").classList.contains("show")) {
+        const w = boatCanvas.width;
+        const h = boatCanvas.height;
 
-    setInterval(() => {
-      if (document.getElementById("screen-world").classList.contains("show")) {
-        roadSec++;
-        if (currentGender === "boy") {
-          if (roadSec >= 300 && roadSec % 300 === 0) triggerHomos(false);
-          else if (roadSec % 180 === 0 && homosLast) homosLast = false;
-        }
-      }
-    }, 1000);
+        const sky = boatCtx.createLinearGradient(0, 0, 0, h * 0.45);
+        sky.addColorStop(0, "#09111e");
+        sky.addColorStop(1, "#1b334d");
+        boatCtx.fillStyle = sky;
+        boatCtx.fillRect(0, 0, w, h * 0.45);
 
-    function drawCarWithPlate(x, y, w, h, color, plate) {
-      ctx.fillStyle = "rgba(0,0,0,0.45)";
-      ctx.beginPath();
-      ctx.ellipse(x + w / 2, y + h, w * 0.48, 8, 0, 0, Math.PI * 2);
-      ctx.fill();
+        const seaTop = h * 0.42;
+        const seaGrad = boatCtx.createLinearGradient(0, seaTop, 0, h);
+        seaGrad.addColorStop(0, "#0f2c46");
+        seaGrad.addColorStop(1, "#061524");
+        boatCtx.fillStyle = seaGrad;
+        boatCtx.fillRect(0, seaTop, w, h - seaTop);
 
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.roundRect(x, y + h * 0.32, w, h * 0.56, 10);
-      ctx.fill();
-
-      ctx.fillStyle = "#1e293b";
-      ctx.beginPath();
-      ctx.roundRect(x + w * 0.18, y + h * 0.05, w * 0.58, h * 0.34, 9);
-      ctx.fill();
-
-      ctx.fillStyle = "rgba(186, 230, 253, 0.32)";
-      ctx.fillRect(x + w * 0.23, y + h * 0.1, w * 0.48, h * 0.22);
-
-      // نمرة مصرية
-      const pw = Math.max(90, w * 0.54);
-      const ph = 18;
-      const px = x + (w - pw) / 2;
-      const py = y + h * 0.54;
-      ctx.fillStyle = "#f8fafc";
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.roundRect(px, py, pw, ph, 4);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "bold 11px Cairo, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(plate, px + pw / 2, py + 12.5);
-
-      [x + w * 0.22, x + w * 0.78].forEach((wx) => {
-        ctx.fillStyle = "#090d16";
-        ctx.beginPath();
-        ctx.arc(wx, y + h * 0.88, h * 0.18, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#94a3b8";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      });
-    }
-
-    function drawBoyScene(nowMs) {
-      const w = canvas.width;
-      const h = canvas.height;
-
-      const sky = ctx.createLinearGradient(0, 0, 0, h * 0.62);
-      sky.addColorStop(0, "#060a14");
-      sky.addColorStop(0.6, "#101b32");
-      sky.addColorStop(1, "#0d253d");
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, w, h * 0.62);
-
-      // كوبري ستانلي
-      ctx.fillStyle = "#cbd5e1";
-      [w * 0.25, w * 0.58].forEach((bx) => {
-        ctx.fillRect(bx, h * 0.22, 12, h * 0.38);
-        ctx.fillRect(bx - 14, h * 0.31, 40, 7);
-      });
-      ctx.fillStyle = "rgba(148,163,184,0.4)";
-      ctx.fillRect(w * 0.15, h * 0.42, w * 0.58, 7);
-
-      // زحمة ومرور وناس بتعدي
-      const roadTop = h * 0.6;
-      ctx.fillStyle = "#161f30";
-      ctx.fillRect(0, roadTop, w, h - roadTop);
-
-      // انعكاس المياه على الشارع
-      ctx.fillStyle = "rgba(147, 197, 253, 0.14)";
-      for (let i = 0; i < 12; i++) {
-        const rx = ((i * 170 + nowMs * 0.11) % (w + 140)) - 70;
-        ctx.fillRect(rx, roadTop + 28 + (i % 4) * 32, 75, 3);
-      }
-
-      // ناس بتعدي الطريق
-      const crossX = ((nowMs * 0.045) % (w + 120)) - 60;
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = "bold 14px Cairo, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("ناس بتعدي", crossX, roadTop - 10);
-
-      if (cameraMode === "outside") {
-        trafficOffset = (nowMs * 0.12) % (w + 260);
-        // عربيات زحمة ومرور بنمر مصرية
-        drawCarWithPlate(w - trafficOffset, roadTop + 14, 150, 56, "#334155", "م ص ر • س ب ط 4821");
-        drawCarWithPlate(w - ((trafficOffset + 320) % (w + 260)), roadTop + 14, 145, 54, "#475569", "م ص ر • د هـ و 2319");
-
-        // العربية القديمة الأساسية
-        drawCarWithPlate(w * 0.16, roadTop + 72, 200, 74, "#253247", "م ص ر • ع ق ر 9173");
-
-        // بتاع ذرة ماشي على الكورنيش
-        if (Date.now() < cornUntil) {
-          const cornX = w * 0.76;
-          const cornY = roadTop + 62;
-          ctx.fillStyle = "#422006";
-          ctx.strokeStyle = "#eab308";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.roundRect(cornX, cornY, 120, 48, 8);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = "#fef08a";
-          ctx.font = "bold 12px Cairo, sans-serif";
-          ctx.fillText("بتاع ذرة", cornX + 60, cornY + 28);
+        for (let row = 0; row < 5; row++) {
+          const baseY = seaTop + row * 48;
+          boatCtx.strokeStyle = row % 2 === 0 ? "rgba(186, 230, 253, 0.34)" : "rgba(125, 211, 252, 0.2)";
+          boatCtx.lineWidth = 3 + (row % 2);
+          boatCtx.beginPath();
+          for (let x = 0; x <= w; x += 24) {
+            const waveY = baseY + Math.sin(x * 0.015 + nowMs * 0.004 + row) * (14 + row * 3);
+            if (x === 0) boatCtx.moveTo(x, waveY);
+            else boatCtx.lineTo(x, waveY);
+          }
+          boatCtx.stroke();
         }
 
-        // عربة حمص الشام
-        if (Date.now() < homosUntil) {
-          const hx = w - 210;
-          const hy = roadTop + 66;
-          ctx.fillStyle = "#2b1307";
-          ctx.strokeStyle = "#f59e0b";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.roundRect(hx, hy, 175, 62, 10);
-          ctx.fill();
-          ctx.stroke();
+        const bobY = Math.sin(nowMs * 0.003) * 10;
+        const boatW = Math.min(460, w * 0.56);
+        const boatH = 95;
+        const bx = (w - boatW) / 2;
+        const by = h * 0.54 + bobY;
 
-          ctx.fillStyle = "#f59e0b";
-          ctx.fillRect(hx + 8, hy + 7, 159, 20);
-          ctx.fillStyle = "#111827";
-          ctx.font = "bold 11px Cairo, sans-serif";
-          ctx.fillText("حمص شام ومشروبات ساخنة", hx + 87.5, hy + 21);
+        boatCtx.fillStyle = "#3b1d0e";
+        boatCtx.strokeStyle = "#9a5b32";
+        boatCtx.lineWidth = 3;
+        boatCtx.beginPath();
+        boatCtx.moveTo(bx, by);
+        boatCtx.lineTo(bx + boatW, by);
+        boatCtx.lineTo(bx + boatW - 45, by + boatH);
+        boatCtx.lineTo(bx + 45, by + boatH);
+        boatCtx.closePath();
+        boatCtx.fill();
+        boatCtx.stroke();
 
-          ctx.fillStyle = "#fde68a";
-          ctx.font = "12px Cairo, sans-serif";
-          ctx.fillText("عربة الكورنيش", hx + 87.5, hy + 46);
+        boatCtx.fillStyle = "#f8fafc";
+        boatCtx.font = "bold 15px Cairo, sans-serif";
+        boatCtx.textAlign = "center";
+        boatCtx.fillText("في المركب مع ناس • صيد بلطي وبوري وشبار وجمبري", bx + boatW / 2, by + 44);
+
+        if (Date.now() < lastCatchAt) {
+          boatCtx.fillStyle = "#fde047";
+          boatCtx.font = "bold 18px Cairo, sans-serif";
+          boatCtx.fillText(lastCatchText, bx + boatW / 2, by - 18);
         }
-      } else {
-        // منظر من الداخل
-        ctx.fillStyle = "#090d16";
-        ctx.beginPath();
-        ctx.moveTo(0, h);
-        ctx.lineTo(0, h * 0.75);
-        ctx.quadraticCurveTo(w * 0.5, h * 0.68, w, h * 0.75);
-        ctx.lineTo(w, h);
-        ctx.closePath();
-        ctx.fill();
 
-        ctx.fillStyle = "#cbd5e1";
-        ctx.font = "bold 15px Cairo, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("من داخل العربية • زجاج أمامي وطبلوه على كورنيش إسكندرية", w / 2, h * 0.88);
+        boatCtx.strokeStyle = "rgba(186, 230, 253, 0.42)";
+        boatCtx.lineWidth = 1.5;
+        for (const d of seaRain) {
+          const dx = d.x % w;
+          const dy = d.y % h;
+          boatCtx.beginPath();
+          boatCtx.moveTo(dx, dy);
+          boatCtx.lineTo(dx - 3, dy + d.len);
+          boatCtx.stroke();
+          d.x -= 1.5;
+          d.y += d.spd;
+          if (d.x < 0) d.x += w;
+          if (d.y > h) d.y -= h;
+        }
       }
+      requestAnimationFrame(renderBoatScene);
+    }
+    requestAnimationFrame(renderBoatScene);
 
-      // مطر غزير
-      ctx.strokeStyle = "rgba(186, 230, 253, 0.42)";
-      ctx.lineWidth = 1.5;
-      for (const d of rainDrops) {
-        const dx = d.x % w;
-        const dy = d.y % h;
-        ctx.beginPath();
-        ctx.moveTo(dx, dy);
-        ctx.lineTo(dx - 4, dy + d.len);
-        ctx.stroke();
-        d.x -= 1.8;
-        d.y += d.spd;
-        if (d.x < 0) d.x += w;
-        if (d.y > h) d.y -= h;
-      }
+    let audioCtx = null;
+    let hissGain = null;
+    let hissOn = true;
 
-      // مساحات كل 5 ثوانٍ
-      if (nowMs - lastWipe >= 5000) {
-        lastWipe = nowMs;
-        wipeAnim = 1;
+    function initHiss() {
+      if (audioCtx) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+      const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < ch.length; i++) {
+        ch[i] = (Math.random() * 2 - 1) * 0.045;
       }
-      if (wipeAnim > 0) {
-        wipeAnim = Math.max(0, wipeAnim - 0.035);
-      }
-      const swing = Math.sin(wipeAnim * Math.PI) * -0.9;
-      ctx.strokeStyle = "#f1f5f9";
-      ctx.lineWidth = 4;
-      [w * 0.28, w * 0.54].forEach((wx) => {
-        ctx.save();
-        ctx.translate(wx, h - 24);
-        ctx.rotate(swing);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(160, 0);
-        ctx.stroke();
-        ctx.restore();
-      });
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.value = 1800;
+
+      hissGain = audioCtx.createGain();
+      hissGain.gain.value = hissOn ? 0.35 : 0;
+
+      src.connect(filter);
+      filter.connect(hissGain);
+      hissGain.connect(audioCtx.destination);
+      src.start(0);
     }
 
-    function drawGirlScene(nowMs) {
-      const w = canvas.width;
-      const h = canvas.height;
-
-      // شروق الشمس من ورا
-      const sunGrad = ctx.createLinearGradient(0, 0, 0, h * 0.65);
-      sunGrad.addColorStop(0, "#1e1b4b");
-      sunGrad.addColorStop(0.55, "#be185d");
-      sunGrad.addColorStop(1, "#fb923c");
-      ctx.fillStyle = sunGrad;
-      ctx.fillRect(0, 0, w, h * 0.65);
-
-      ctx.fillStyle = "#fde047";
-      ctx.beginPath();
-      ctx.arc(w * 0.5, h * 0.46, Math.min(w, h) * 0.09, 0, Math.PI * 2);
-      ctx.fill();
-
-      // أرض واسعة مزروعة حشيش
-      const fieldTop = h * 0.58;
-      const grassGrad = ctx.createLinearGradient(0, fieldTop, 0, h);
-      grassGrad.addColorStop(0, "#15803d");
-      grassGrad.addColorStop(1, "#052e16");
-      ctx.fillStyle = grassGrad;
-      ctx.fillRect(0, fieldTop, w, h - fieldTop);
-
-      // عباد الشمس في الأرض
-      const flowerCount = Math.max(7, Math.floor(w / 140));
-      for (let i = 0; i < flowerCount; i++) {
-        const fx = ((i + 0.5) / flowerCount) * w;
-        const fy = fieldTop + 45 + (i % 3) * 42;
-
-        ctx.strokeStyle = "#22c55e";
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(fx, fy + 26);
-        ctx.lineTo(fx, fy);
-        ctx.stroke();
-
-        ctx.fillStyle = "#facc15";
-        ctx.beginPath();
-        ctx.arc(fx, fy, 15, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#451a03";
-        ctx.beginPath();
-        ctx.arc(fx, fy, 7, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // نحل يطير فوق عباد الشمس
-      for (const b of bees) {
-        const t = nowMs * b.speed + b.phase;
-        const bx = w * 0.5 + Math.cos(t) * b.rx * (w / 900);
-        const by = fieldTop + 15 + Math.sin(t * 1.7) * b.ry;
-
-        ctx.fillStyle = "#facc15";
-        ctx.beginPath();
-        ctx.ellipse(bx, by, 6, 4, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#111827";
-        ctx.fillRect(bx - 1, by - 4, 2, 8);
-      }
-
-      // مطر ناعم
-      ctx.strokeStyle = "rgba(224, 242, 254, 0.36)";
-      ctx.lineWidth = 1.3;
-      for (const d of rainDrops) {
-        const dx = d.x % w;
-        const dy = d.y % h;
-        ctx.beginPath();
-        ctx.moveTo(dx, dy);
-        ctx.lineTo(dx - 2, dy + d.len);
-        ctx.stroke();
-        d.x -= 1;
-        d.y += d.spd * 0.85;
-        if (d.x < 0) d.x += w;
-        if (d.y > h) d.y -= h;
-      }
+    function toggleHiss() {
+      hissOn = !hissOn;
+      const btn = document.getElementById("cockpit-hiss-btn");
+      btn.textContent = hissOn ? "تشويش" : "تشويش مقفول";
+      btn.classList.toggle("active", hissOn);
+      if (hissGain) hissGain.gain.value = hissOn ? 0.35 : 0;
     }
 
-    function loopWorld(nowMs) {
-      if (document.getElementById("screen-world").classList.contains("show")) {
-        if (currentGender === "boy") drawBoyScene(nowMs);
-        else drawGirlScene(nowMs);
-      }
-      requestAnimationFrame(loopWorld);
-    }
-    requestAnimationFrame(loopWorld);
-
-    // سور القرآن الكريم والكاسيت
-    const surahs = [
+    const surahList = [
       "الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس",
       "هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج",
       "المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب",
@@ -915,89 +914,110 @@
       "العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"
     ];
 
-    const surahSelect = document.getElementById("surah-select");
-    surahs.forEach((s, idx) => {
-      const o = document.createElement("option");
-      o.value = idx + 1;
-      o.textContent = `${idx + 1}. سورة ${s}`;
-      surahSelect.appendChild(o);
+    const surahSel = document.getElementById("surah-select");
+    const cockpitSurah = document.getElementById("cockpit-surah");
+
+    surahList.forEach((name, idx) => {
+      const opt1 = document.createElement("option");
+      opt1.value = idx + 1;
+      opt1.textContent = `${idx + 1}. سورة ${name}`;
+      surahSel.appendChild(opt1);
+
+      const opt2 = document.createElement("option");
+      opt2.value = idx + 1;
+      opt2.textContent = `${idx + 1}. سورة ${name}`;
+      cockpitSurah.appendChild(opt2);
     });
 
-    const quranPlayer = document.getElementById("quran-player");
-    const tapeInfo = document.getElementById("tape-info");
-    let trackUrls = [];
-    let trackIdx = 0;
+    const qAudio = document.getElementById("quran-audio");
+    const tapeStatus = document.getElementById("tape-status");
+    let srcList = [];
+    let srcIdx = 0;
 
-    function getActiveReciterObj() {
-      const list = currentGender === "boy" ? boyReciters : girlReciters;
-      return list[parseInt(reciterSelect.value || "0", 10)] || list[0];
+    function loadSurahAudio(num, play = false) {
+      const pad = String(num).padStart(3, "0");
+      srcList = [
+        `https://server8.mp3quran.net/bna/${pad}.mp3`,
+        `https://download.quranicaudio.com/quran/mahmoud_ali_al_banna/${pad}.mp3`,
+        `https://server13.mp3quran.net/husr/${pad}.mp3`
+      ];
+      srcIdx = 0;
+      tryNextSrc(play);
     }
 
-    function loadAudioTrack(surahNum, autoPlay = false) {
-      const r = getActiveReciterObj();
-      const code = String(surahNum).padStart(3, "0");
-      trackUrls = r.urls(code);
-      trackIdx = 0;
-      tryTrack(autoPlay);
-    }
-
-    function tryTrack(autoPlay = false) {
-      if (trackIdx >= trackUrls.length) {
-        tapeInfo.textContent = "تعذر تشغيل السورة حالياً، جرب سورة تانية.";
+    function tryNextSrc(play = false) {
+      if (srcIdx >= srcList.length) {
+        tapeStatus.textContent = "تعذر تشغيل السورة حالياً، جرب سورة تانية.";
         return;
       }
-      const r = getActiveReciterObj();
-      quranPlayer.src = trackUrls[trackIdx];
-      tapeInfo.textContent = `${r.name} — سورة ${surahs[surahSelect.value - 1]}`;
-      quranPlayer.load();
-      if (autoPlay) {
-        setupTapeHiss();
+      qAudio.src = srcList[srcIdx];
+      tapeStatus.textContent = `الشيخ محمود علي البنا — سورة ${surahList[surahSel.value - 1]}`;
+      qAudio.load();
+      if (play) {
+        initHiss();
         if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-        quranPlayer.play().catch(() => {});
+        qAudio.play().catch(() => {});
       }
     }
 
-    quranPlayer.addEventListener("error", () => {
-      trackIdx++;
-      tryTrack(true);
+    qAudio.addEventListener("error", () => {
+      srcIdx++;
+      tryNextSrc(true);
     });
 
-    reciterSelect.addEventListener("change", () => loadAudioTrack(surahSelect.value, !quranPlayer.paused));
-    surahSelect.addEventListener("change", () => loadAudioTrack(surahSelect.value, !quranPlayer.paused));
+    surahSel.addEventListener("change", () => {
+      cockpitSurah.value = surahSel.value;
+      loadSurahAudio(surahSel.value, !qAudio.paused);
+    });
 
-    function toggleTapePlay() {
-      setupTapeHiss();
+    cockpitSurah.addEventListener("change", () => {
+      surahSel.value = cockpitSurah.value;
+      loadSurahAudio(cockpitSurah.value, !qAudio.paused);
+    });
+
+    function toggleTape() {
+      initHiss();
       if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-      if (!quranPlayer.src) {
-        loadAudioTrack(surahSelect.value, true);
+      if (!qAudio.src) {
+        loadSurahAudio(surahSel.value, true);
         return;
       }
-      if (quranPlayer.paused) quranPlayer.play().catch(() => {});
-      else quranPlayer.pause();
+      if (qAudio.paused) qAudio.play().catch(() => {});
+      else qAudio.pause();
     }
 
-    // التايمر
+    function syncAndToggleTape() {
+      if (surahSel.value !== cockpitSurah.value) {
+        surahSel.value = cockpitSurah.value;
+        loadSurahAudio(cockpitSurah.value, true);
+        return;
+      }
+      toggleTape();
+    }
+
+    loadSurahAudio(1, false);
+
     let tMode = "study";
-    let tSec = 25 * 60;
-    let tInterval = null;
+    let tLeft = 25 * 60;
+    let tTimer = null;
 
-    function setTimerType(mode) {
+    function chooseTimer(mode) {
       tMode = mode;
-      document.getElementById("t-study").classList.toggle("active", mode === "study");
-      document.getElementById("t-break").classList.toggle("active", mode === "break");
-      document.getElementById("t-study-box").style.display = mode === "study" ? "grid" : "none";
-      document.getElementById("t-break-box").style.display = mode === "break" ? "block" : "none";
-      resetT();
+      document.getElementById("mode-study").classList.toggle("active", mode === "study");
+      document.getElementById("mode-break").classList.toggle("active", mode === "break");
+      document.getElementById("study-inputs").style.display = mode === "study" ? "grid" : "none";
+      document.getElementById("break-inputs").style.display = mode === "break" ? "block" : "none";
+      resetTimer();
     }
 
-    function fmtT(sec) {
+    function fmtTimer(sec) {
       const h = String(Math.floor(sec / 3600)).padStart(2, "0");
       const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
       const s = String(sec % 60).padStart(2, "0");
       return `${h}:${m}:${s}`;
     }
 
-    function readTSec() {
+    function getSecInput() {
       if (tMode === "study") {
         const h = Math.max(0, parseInt(document.getElementById("th").value || 0, 10));
         const m = Math.max(0, parseInt(document.getElementById("tm").value || 0, 10));
@@ -1008,57 +1028,56 @@
       return b * 60;
     }
 
-    function startT() {
-      if (tInterval) clearInterval(tInterval);
-      if (tSec <= 0) tSec = readTSec();
-      document.getElementById("t-display").textContent = fmtT(tSec);
-      tInterval = setInterval(() => {
-        if (tSec > 0) {
-          tSec--;
-          document.getElementById("t-display").textContent = fmtT(tSec);
+    function startTimer() {
+      if (tTimer) clearInterval(tTimer);
+      if (tLeft <= 0) tLeft = getSecInput();
+      document.getElementById("timer-readout").textContent = fmtTimer(tLeft);
+      tTimer = setInterval(() => {
+        if (tLeft > 0) {
+          tLeft--;
+          document.getElementById("timer-readout").textContent = fmtTimer(tLeft);
         } else {
-          clearInterval(tInterval);
-          tInterval = null;
+          clearInterval(tTimer);
+          tTimer = null;
           alert(tMode === "study" ? "انتهى وقت المذاكرة." : "انتهى البريك.");
         }
       }, 1000);
     }
 
-    function pauseT() {
-      clearInterval(tInterval);
-      tInterval = null;
+    function pauseTimer() {
+      clearInterval(tTimer);
+      tTimer = null;
     }
 
-    function resetT() {
-      pauseT();
-      tSec = readTSec();
-      document.getElementById("t-display").textContent = fmtT(tSec);
+    function resetTimer() {
+      pauseTimer();
+      tLeft = getSecInput();
+      document.getElementById("timer-readout").textContent = fmtTimer(tLeft);
     }
 
-    // النوتس
-    const noteUl = document.getElementById("note-ul");
-    const noteInp = document.getElementById("note-inp");
+    const notesList = document.getElementById("notes-list");
+    const noteInput = document.getElementById("note-input");
 
-    function addNoteItem() {
-      const txt = noteInp.value.trim();
-      if (!txt) return;
+    function addNote() {
+      const val = noteInput.value.trim();
+      if (!val) return;
 
       const li = document.createElement("li");
-      li.className = "todo-item";
+      li.className = "note-li";
 
       const left = document.createElement("label");
-      left.className = "todo-left";
+      left.className = "note-check";
 
       const cb = document.createElement("input");
       cb.type = "checkbox";
 
       const sp = document.createElement("span");
-      sp.textContent = txt;
+      sp.textContent = val;
 
       cb.addEventListener("change", () => li.classList.toggle("done", cb.checked));
 
       const del = document.createElement("button");
-      del.className = "del-btn";
+      del.className = "del-note";
       del.textContent = "حذف";
       del.onclick = () => li.remove();
 
@@ -1066,17 +1085,16 @@
       left.appendChild(sp);
       li.appendChild(left);
       li.appendChild(del);
-      noteUl.appendChild(li);
+      notesList.appendChild(li);
 
-      noteInp.value = "";
+      noteInput.value = "";
     }
 
-    noteInp.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") addNoteItem();
+    noteInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addNote();
     });
 
-    populateReciters("boy");
-    resetT();
+    resetTimer();
   </script>
 </body>
 </html>
