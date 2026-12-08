@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مذاكرة • كورنيش إسكندرية</title>
+  <style>
+    :root {
+      --bg-main: #090c16;
+      --panel-bg: #111627;
+      --accent-purple: #8b5cf6;
+      --accent-blue: #2563eb;
+      --pink-done: #ff4da6;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --border-soft: rgba(148, 163, 184, 0.18);
+    }
+
+    body.girl-mode {
+      --bg-main: #180d1c;
+      --panel-bg: #26142d;
+      --accent-purple: #ec4899;
+      --accent-blue: #a855f7;
+      --border-soft: rgba(244, 114, 182, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 85% 10%, rgba(37, 99, 235, 0.14), transparent 40%),
+        radial-gradient(circle at 15% 90%, rgba(139, 92, 246, 0.14), transparent 45%),
+        var(--bg-main);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.65;
+    }
+
+    /* نافذة دعاء المذاكرة */
+    #dua-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 9, 18, 0.92);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .dua-card {
+      width: 100%;
+      max-width: 540px;
+      background: #101629;
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      box-shadow: 0 0 32px rgba(37, 99, 235, 0.2), 0 0 24px rgba(139, 92, 246, 0.22);
+      border-radius: 18px;
+      padding: 28px 22px;
+      text-align: center;
+    }
+
+    .dua-title {
+      font-size: 1.25rem;
+      color: #c4b5fd;
+      margin-bottom: 12px;
+    }
+
+    .dua-content {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      padding: 18px;
+      font-size: 1.15rem;
+      color: #ffffff;
+      margin-bottom: 22px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+      color: #fff;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+
+    .btn-sub {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      border: 1px solid var(--border-soft);
+      padding: 9px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: all 0.15s ease;
+    }
+
+    .btn-sub.active {
+      border-color: #60a5fa;
+      background: rgba(37, 99, 235, 0.22);
+      color: #dbeafe;
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.28);
+    }
+
+    .wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 8px;
+    }
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 920px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .box {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+
+    .box-head h2 {
+      font-size: 1.08rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    /* مشهد الكورنيش والسيارات الحقيقية */
+    .corniche-stage {
+      position: relative;
+      height: 350px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(96, 165, 250, 0.28);
+      background: #0d1322;
+    }
+
+    .bg-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.68) contrast(1.08) saturate(0.95);
+    }
+
+    .rain-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(
+        104deg,
+        transparent 0px,
+        transparent 13px,
+        rgba(186, 230, 253, 0.34) 14px,
+        transparent 15px
+      );
+      animation: heavyRain 0.42s linear infinite;
+      z-index: 5;
+    }
+
+    @keyframes heavyRain {
+      from { background-position: 0 0; }
+      to { background-position: -70px 240px; }
+    }
+
+    /* مساحات الزجاج كل 5 ثوانٍ */
+    .wiper-blade {
+      position: absolute;
+      bottom: 24px;
+      width: 170px;
+      height: 4px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      transform-origin: left center;
+      opacity: 0;
+      z-index: 8;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.55);
+    }
+
+    .wiper-blade.w-left { left: 20%; }
+    .wiper-blade.w-right { left: 50%; }
+
+    .wiper-blade.active-wipe {
+      opacity: 0.95;
+      animation: wipeMotion 0.85s ease-in-out;
+    }
+
+    @keyframes wipeMotion {
+      0% { transform: rotate(0deg); }
+      50% { transform: rotate(-58deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    /* شارع غرقان بالمطر + إشارة + محلات + ناس */
+    .city-strip {
+      position: relative;
+      z-index: 3;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 14px 0;
+    }
+
+    .top-street-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .open-shops {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .shop-tag {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .signal-box {
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .signal-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #334155;
+    }
+
+    .signal-dot.on-green {
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    .wet-road {
+      position: relative;
+      height: 128px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.72), rgba(7, 11, 20, 0.94));
+      border-top: 2px solid rgba(148, 163, 184, 0.45);
+      overflow: hidden;
+    }
+
+    /* انعكاس المياه والبلل على الطريق */
+    .puddle-shine {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(226, 232, 240, 0.14) 0px,
+        rgba(226, 232, 240, 0.14) 24px,
+        transparent 24px,
+        transparent 62px
+      );
+      animation: puddleFlow 1.4s linear infinite;
+    }
+
+    @keyframes puddleFlow {
+      from { background-position: 0 0; }
+      to { background-position: -220px 0; }
+    }
+
+    .walkers {
+      position: absolute;
+      top: -20px;
+      right: 14%;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    /* سيارة حقيقية بنمرة مصرية */
+    .real-car {
+      position: absolute;
+      bottom: 18px;
+      width: 164px;
+      height: 62px;
+      border-radius: 12px 24px 8px 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.65);
+      z-index: 6;
+    }
+
+    .real-car img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* لوحة نمرة مصرية واضحة */
+    .egypt-plate {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #f8fafc;
+      color: #0f172a;
+      border: 1.5px solid #0f172a;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      z-index: 7;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+    }
+
+    .hero-car {
+      left: 14%;
+      width: 185px;
+      height: 70px;
+    }
+
+    .passing-car {
+      right: -190px;
+      bottom: 54px;
+      width: 145px;
+      height: 54px;
+      opacity: 0.92;
+      animation: passTraffic 9s linear infinite;
+    }
+
+    @keyframes passTraffic {
+      0% { right: -190px; }
+      100% { right: 110%; }
+    }
+
+    /* منظر من الداخل */
+    .inside-cabin {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      flex-direction: column;
+      justify-content: flex-end;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.18) 0%, rgba(9, 13, 22, 0.88) 78%);
+    }
+
+    .inside-cabin.show {
+      display: flex;
+    }
+
+    .cabin-dash {
+      background: #0b0f19;
+      border-top: 3px solid #334155;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    /* عربة حمص الشام */
+    .homos-stand {
+      display: none;
+      position: absolute;
+      bottom: 24px;
+      right: 16px;
+      z-index: 7;
+      background: #291307;
+      border: 2px solid #f59e0b;
+      border-radius: 10px;
+      padding: 7px 11px;
+      text-align: center;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.4);
+    }
+
+    .homos-stand.visible {
+      display: block;
+    }
+
+    .homos-banner {
+      background: #f59e0b;
+      color: #111827;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-bottom: 3px;
+    }
+
+    /* بستان وزهور للبنات */
+    .garden-view {
+      display: none;
+      position: relative;
+      height: 350px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(244, 114, 182, 0.4);
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .garden-view img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.62);
+    }
+
+    .garden-caption {
+      position: relative;
+      z-index: 2;
+      background: rgba(34, 15, 43, 0.78);
+      border: 1px solid rgba(244, 114, 182, 0.45);
+      padding: 18px 22px;
+      border-radius: 14px;
+      max-width: 430px;
+    }
+
+    body.girl-mode .boy-section {
+      display: none;
+    }
+
+    body.girl-mode .garden-view {
+      display: flex;
+    }
+
+    /* التايمر والمهام */
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .time-grid label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: #0b1020;
+      color: #fff;
+      font-size: 0.92rem;
+    }
+
+    .clock-readout {
+      font-size: 2.1rem;
+      font-weight: 800;
+      text-align: center;
+      margin: 10px 0 12px;
+      color: #93c5fd;
+    }
+
+    .note-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .notes-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 245px;
+      overflow-y: auto;
+    }
+
+    .note-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 9px 12px;
+      border-radius: 10px;
+    }
+
+    .note-check-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .note-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--pink-done);
+      cursor: pointer;
+    }
+
+    /* علامة الصح والتمييز باللون البينك */
+    .note-item.completed .note-label {
+      color: var(--pink-done);
+      text-decoration: line-through;
+      font-weight: 700;
+    }
+
+    .remove-note {
+      background: transparent;
+      border: none;
+      color: #f87171;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .site-footer {
+      text-align: center;
+      padding: 18px 10px;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border-soft);
+      font-size: 0.9rem;
+    }
+
+    .dev-sign {
+      color: #c084fc;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة دعاء المذاكرة -->
+  <div id="dua-overlay">
+    <div class="dua-card">
+      <div class="dua-title">دعاء المذاكرة</div>
+      <div class="dua-content">
+        "اللهم إني أسألك فهم النبيين، وحفظ المرسلين، والملائكة المقربين، اللهم اجعل ألسنتنا عامرة بذكرك، وقلوبنا بخشيتك، وأسرارنا بطاعتك، إنك على كل شيء قدير، وحسبنا الله ونعم الوكيل."
+      </div>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn-primary" onclick="dismissDua()">تم القراءة</button>
+        <button class="btn-sub" onclick="dismissDua()">تم</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <header class="top-bar">
+      <div>
+        <h1 style="font-size: 1.22rem;">ركن المذاكرة</h1>
+        <small style="color: var(--text-secondary);">كورنيش إسكندرية • شتاء ومطر</small>
+      </div>
+      <div class="mode-switch">
+        <button id="mode-boy-btn" class="btn-sub active" onclick="switchGender('boy')">أنا ولد</button>
+        <button id="mode-girl-btn" class="btn-sub" onclick="switchGender('girl')">أنا بنت</button>
+      </div>
+    </header>
+
+    <div class="main-layout">
+      <div>
+        <!-- المشهد -->
+        <section class="box">
+          <div class="box-head">
+            <h2>مشهد الطريق</h2>
+            <span id="trip-timer-text" style="font-size:0.82rem; color:#93c5fd;">الوقت: 00:00</span>
+          </div>
+
+          <div class="boy-section">
+            <div class="toolbar">
+              <button id="btn-outside" class="btn-sub active" onclick="switchCamera('outside')">منظر من الخارج</button>
+              <button id="btn-inside" class="btn-sub" onclick="switchCamera('inside')">منظر من الداخل</button>
+              <button class="btn-sub" onclick="showHomosStand(true)">عربة حمص الشام</button>
+            </div>
+
+            <div class="corniche-stage">
+              <img
+                class="bg-photo"
+                src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1200&q=80"
+                alt="طريق ممطر ليلاً"
+                onerror="this.style.display='none'"
+              />
+              <div class="rain-overlay"></div>
+              <div id="blade-left" class="wiper-blade w-left"></div>
+              <div id="blade-right" class="wiper-blade w-right"></div>
+
+              <!-- المنظر الخارجي -->
+              <div id="outside-view" class="city-strip">
+                <div class="top-street-info">
+                  <div class="open-shops">
+                    <span class="shop-tag">كوبري ستانلي • الكورنيش</span>
+                    <span class="shop-tag">مخبز - مفتوح</span>
+                    <span class="shop-tag">كافيه - مفتوح</span>
+                  </div>
+                  <div class="signal-box" title="إشارة مرور">
+                    <span class="signal-dot"></span>
+                    <span class="signal-dot"></span>
+                    <span class="signal-dot on-green"></span>
+                  </div>
+                </div>
+
+                <div class="wet-road">
+                  <div class="puddle-shine"></div>
+                  <div class="walkers">مشاة على الرصيف في المطر</div>
+
+                  <!-- عربية ماشية بنمرة مصرية -->
+                  <div class="real-car passing-car">
+                    <img
+                      src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=600&q=75"
+                      alt="سيارة على الطريق"
+                      onerror="this.style.display='none'"
+                    />
+                    <div class="egypt-plate">م ص ر • س ب ط 4821</div>
+                  </div>
+
+                  <!-- العربية الأساسية -->
+                  <div class="real-car hero-car">
+                    <img
+                      src="https://images.unsplash.com/photo-1549399736-c24c83b143e5?auto=format&fit=crop&w=700&q=80"
+                      alt="سيارة قديمة"
+                      onerror="this.style.display='none'"
+                    />
+                    <div class="egypt-plate">م ص ر • ع ق ر 9173</div>
+                  </div>
+
+                  <!-- عربة حمص الشام -->
+                  <div id="homos-stand" class="homos-stand">
+                    <div class="homos-banner">حمص شام ومشروبات ساخنة</div>
+                    <div style="font-size:0.75rem; color:#fde68a;">على الكورنيش</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- المنظر الداخلي من جوه العربية -->
+              <div id="inside-view" class="inside-cabin">
+                <div class="cabin-dash">
+                  <span>المطر على الزجاج الأمامي</span>
+                  <span>المساحات كل 5 ثوانٍ</span>
+                  <span>كاسيت القرآن</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- وضع البنت: بستان وزهور -->
+          <div class="garden-view">
+            <img
+              src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1200&q=80"
+              alt="بستان وزهور"
+              onerror="this.style.display='none'"
+            />
+            <div class="garden-caption">
+              <h3 style="margin-bottom:6px; color:#fbcfe8;">بستان وزهور</h3>
+              <p style="font-size:0.92rem; color:#f5d0fe;">
+                مكان هادئ وسط الزهور للمذاكرة والتركيز براحة بال.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- الكاسيت القديم وتلاوة الشيخ محمود علي البنا -->
+        <section class="box">
+          <div class="box-head">
+            <h2>كاسيت • الشيخ محمود علي البنا</h2>
+            <span style="font-size:0.78rem; color:#c084fc;">المساحات: كل 5 ثوانٍ</span>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <select id="surah-picker" style="flex:1; min-width:180px;"></select>
+            <button class="btn-primary" onclick="toggleTape()">تشغيل / إيقاف</button>
+          </div>
+
+          <small id="tape-status" style="display:block; color:#93c5fd; margin-bottom:6px;">
+            جاهز للتشغيل
+          </small>
+          <audio id="tape-player" controls preload="none" style="width:100%;"></audio>
+        </section>
+      </div>
+
+      <div>
+        <!-- التايمر -->
+        <section class="box">
+          <div class="box-head">
+            <h2>الوقت</h2>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-bottom:10px;">
+            <button id="tab-study" class="btn-sub active" onclick="setClockMode('study')">مذاكرة</button>
+            <button id="tab-break" class="btn-sub" onclick="setClockMode('break')">بريك (دقائق)</button>
+          </div>
+
+          <div id="study-fields" class="time-grid">
+            <div>
+              <label>ساعات</label>
+              <input type="number" id="in-hr" min="0" max="23" value="0" />
+            </div>
+            <div>
+              <label>دقائق</label>
+              <input type="number" id="in-min" min="0" max="59" value="25" />
+            </div>
+            <div>
+              <label>ثواني</label>
+              <input type="number" id="in-sec" min="0" max="59" value="0" />
+            </div>
+          </div>
+
+          <div id="break-fields" style="display:none; margin-bottom:10px;">
+            <label style="display:block; font-size:0.76rem; color:var(--text-secondary); margin-bottom:4px;">دقائق البريك</label>
+            <input type="number" id="in-brk" min="1" max="120" value="5" />
+          </div>
+
+          <div id="clock-digits" class="clock-readout">00:25:00</div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-primary" onclick="runClock()">ابدأ</button>
+            <button class="btn-sub" onclick="stopClock()">إيقاف</button>
+            <button class="btn-sub" onclick="resetClock()">تصفير</button>
+          </div>
+        </section>
+
+        <!-- النوتس -->
+        <section class="box">
+          <div class="box-head">
+            <h2>نوتس</h2>
+          </div>
+
+          <div class="note-row">
+            <input type="text" id="note-text" placeholder="اكتب اللي عايز تخلصه..." />
+            <button class="btn-primary" onclick="createNote()">إضافة</button>
+          </div>
+
+          <ul id="notes-ul" class="notes-list"></ul>
+        </section>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <span class="dev-sign">Develop/Omar</span> • <span>01288521209</span>
+    </footer>
+  </div>
+
+  <script>
+    function dismissDua() {
+      document.getElementById("dua-overlay").style.display = "none";
+    }
+
+    function switchGender(mode) {
+      document.getElementById("mode-boy-btn").classList.toggle("active", mode === "boy");
+      document.getElementById("mode-girl-btn").classList.toggle("active", mode === "girl");
+      document.body.classList.toggle("girl-mode", mode === "girl");
+    }
+
+    function switchCamera(view) {
+      document.getElementById("btn-outside").classList.toggle("active", view === "outside");
+      document.getElementById("btn-inside").classList.toggle("active", view === "inside");
+      document.getElementById("outside-view").style.display = view === "outside" ? "flex" : "none";
+      document.getElementById("inside-view").classList.toggle("show", view === "inside");
+    }
+
+    // مساحات الزجاج كل 5 ثوانٍ
+    setInterval(() => {
+      const l = document.getElementById("blade-left");
+      const r = document.getElementById("blade-right");
+      l.classList.remove("active-wipe");
+      r.classList.remove("active-wipe");
+      void l.offsetWidth;
+      l.classList.add("active-wipe");
+      r.classList.add("active-wipe");
+    }, 5000);
+
+    // ظهور عربة حمص الشام بعد 5 دقائق (300 ثانية) بحد أقصى مرتين وغير متتاليتين
+    let elapsedRoadSec = 0;
+    let homosCount = 0;
+    let homosLastStep = false;
+    let homosHideTimer = null;
+
+    function showHomosStand(manual = false) {
+      if (!manual && (homosCount >= 2 || homosLastStep)) {
+        homosLastStep = false;
+        return;
+      }
+      const stand = document.getElementById("homos-stand");
+      stand.classList.add("visible");
+      homosCount++;
+      homosLastStep = true;
+
+      clearTimeout(homosHideTimer);
+      homosHideTimer = setTimeout(() => {
+        stand.classList.remove("visible");
+      }, 15000);
+    }
+
+    setInterval(() => {
+      elapsedRoadSec++;
+      const m = String(Math.floor(elapsedRoadSec / 60)).padStart(2, "0");
+      const s = String(elapsedRoadSec % 60).padStart(2, "0");
+      document.getElementById("trip-timer-text").textContent = `الوقت: ${m}:${s}`;
+
+      if (elapsedRoadSec >= 300 && elapsedRoadSec % 300 === 0) {
+        showHomosStand(false);
+      } else if (elapsedRoadSec % 180 === 0 && homosLastStep) {
+        homosLastStep = false;
+      }
+    }, 1000);
+
+    // سور القرآن الكريم وتشغيل الكاسيت
+    const surahNames = [
+      "الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس",
+      "هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج",
+      "المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب",
+      "سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف",
+      "محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة",
+      "الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة",
+      "المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس",
+      "التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس",
+      "الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر",
+      "العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"
+    ];
+
+    const surahPicker = document.getElementById("surah-picker");
+    surahNames.forEach((title, idx) => {
+      const option = document.createElement("option");
+      option.value = idx + 1;
+      option.textContent = `${idx + 1}. سورة ${title}`;
+      surahPicker.appendChild(option);
+    });
+
+    const tapePlayer = document.getElementById("tape-player");
+    const tapeStatus = document.getElementById("tape-status");
+    let sourceIdx = 0;
+    let candidates = [];
+
+    function buildCandidates(num) {
+      const code = String(num).padStart(3, "0");
+      return [
+        { reader: "الشيخ محمود علي البنا", src: `https://server8.mp3quran.net/bna/${code}.mp3` },
+        { reader: "الشيخ محمود علي البنا", src: `https://download.quranicaudio.com/quran/mahmoud_ali_al_banna/${code}.mp3` },
+        { reader: "الشيخ محمود خليل الحصري", src: `https://server13.mp3quran.net/husr/${code}.mp3` }
+      ];
+    }
+
+    function loadTape(num, playNow = false) {
+      candidates = buildCandidates(num);
+      sourceIdx = 0;
+      tryCandidate(playNow);
+    }
+
+    function tryCandidate(playNow = false) {
+      if (sourceIdx >= candidates.length) {
+        tapeStatus.textContent = "السورة غير متاحة حالياً، جرب سورة تانية.";
+        return;
+      }
+      const item = candidates[sourceIdx];
+      tapePlayer.src = item.src;
+      tapeStatus.textContent = `${item.reader} — سورة ${surahNames[surahPicker.value - 1]}`;
+      tapePlayer.load();
+      if (playNow) {
+        tapePlayer.play().catch(() => {});
+      }
+    }
+
+    tapePlayer.addEventListener("error", () => {
+      sourceIdx++;
+      tryCandidate(true);
+    });
+
+    surahPicker.addEventListener("change", () => {
+      loadTape(surahPicker.value, !tapePlayer.paused);
+    });
+
+    function toggleTape() {
+      if (!tapePlayer.src) {
+        loadTape(surahPicker.value, true);
+        return;
+      }
+      if (tapePlayer.paused) tapePlayer.play().catch(() => {});
+      else tapePlayer.pause();
+    }
+
+    loadTape(1, false);
+
+    // التايمر
+    let clockType = "study";
+    let secLeft = 25 * 60;
+    let clockLoop = null;
+
+    function setClockMode(type) {
+      clockType = type;
+      document.getElementById("tab-study").classList.toggle("active", type === "study");
+      document.getElementById("tab-break").classList.toggle("active", type === "break");
+      document.getElementById("study-fields").style.display = type === "study" ? "grid" : "none";
+      document.getElementById("break-fields").style.display = type === "break" ? "block" : "none";
+      resetClock();
+    }
+
+    function fmtClock(total) {
+      const h = String(Math.floor(total / 3600)).padStart(2, "0");
+      const m = String(Math.floor((total % 3600) / 60)).padStart(2, "0");
+      const s = String(total % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function getInputSeconds() {
+      if (clockType === "study") {
+        const h = Math.max(0, parseInt(document.getElementById("in-hr").value || 0, 10));
+        const m = Math.max(0, parseInt(document.getElementById("in-min").value || 0, 10));
+        const s = Math.max(0, parseInt(document.getElementById("in-sec").value || 0, 10));
+        return h * 3600 + m * 60 + s;
+      }
+      const b = Math.max(1, parseInt(document.getElementById("in-brk").value || 5, 10));
+      return b * 60;
+    }
+
+    function runClock() {
+      if (clockLoop) clearInterval(clockLoop);
+      if (secLeft <= 0) secLeft = getInputSeconds();
+      document.getElementById("clock-digits").textContent = fmtClock(secLeft);
+
+      clockLoop = setInterval(() => {
+        if (secLeft > 0) {
+          secLeft--;
+          document.getElementById("clock-digits").textContent = fmtClock(secLeft);
+        } else {
+          clearInterval(clockLoop);
+          clockLoop = null;
+          alert(clockType === "study" ? "خلص وقت المذاكرة، خد بريك." : "خلص البريك.");
+        }
+      }, 1000);
+    }
+
+    function stopClock() {
+      clearInterval(clockLoop);
+      clockLoop = null;
+    }
+
+    function resetClock() {
+      stopClock();
+      secLeft = getInputSeconds();
+      document.getElementById("clock-digits").textContent = fmtClock(secLeft);
+    }
+
+    // النوتس
+    const notesUl = document.getElementById("notes-ul");
+    const noteText = document.getElementById("note-text");
+
+    function createNote() {
+      const val = noteText.value.trim();
+      if (!val) return;
+
+      const li = document.createElement("li");
+      li.className = "note-item";
+
+      const wrap = document.createElement("label");
+      wrap.className = "note-check-wrap";
+
+      const box = document.createElement("input");
+      box.type = "checkbox";
+
+      const span = document.createElement("span");
+      span.className = "note-label";
+      span.textContent = val;
+
+      box.addEventListener("change", () => {
+        li.classList.toggle("completed", box.checked);
+      });
+
+      const del = document.createElement("button");
+      del.className = "remove-note";
+      del.textContent = "حذف";
+      del.onclick = () => li.remove();
+
+      wrap.appendChild(box);
+      wrap.appendChild(span);
+      li.appendChild(wrap);
+      li.appendChild(del);
+      notesUl.appendChild(li);
+
+      noteText.value = "";
+    }
+
+    noteText.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") createNote();
+    });
+
+    resetClock();
+  </script>
+</body>
+</html>
